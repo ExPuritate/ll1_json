@@ -45,6 +45,9 @@ extern crate test;
 #[cfg(test)]
 mod tests;
 
+mod value;
+pub use value::*;
+
 #[derive(Clone, Copy, Debug)]
 pub enum NodeTypeId {
     Json,
@@ -121,6 +124,12 @@ impl<'a> NodeValue<'a> {
             _ => None,
         }
     }
+    pub fn unwrap_property(self) -> (NodeType<'a>, NodeType<'a>) {
+        match self {
+            Self::Property { key, value } => (Box::into_inner(key), Box::into_inner(value)),
+            _ => panic!("Not a property"),
+        }
+    }
     pub fn get_kv_builder_key(&mut self) -> Option<Box<NodeType<'a>>> {
         match self {
             Self::KVBuilder(to_build, key, _) => {
@@ -149,6 +158,7 @@ pub enum JsonError {
     InvalidObject(char),
     InvalidKv(char),
     InvalidArray(char),
+    ValueError(JsonValueError),
 }
 
 pub struct JsonParser<'a> {
